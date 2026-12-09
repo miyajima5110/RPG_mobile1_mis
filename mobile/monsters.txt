@@ -1,0 +1,704 @@
+名前: みずスライム
+サイズ: 12x12
+色:
+. = 透明
+k = #101018  黒
+# = 体色
+o = 体の影
+w = #FFFFFF  白
+絵:
+............
+....kkkk....
+...k####k...
+..k######k..
+.k##w##w##k.
+.k##k##k##k.
+k##########k
+k###oooo###k
+k#oo####oo#k
+.koooooooook
+..kkkkkkkk..
+............
+
+名前: ほのおスライム
+もとの絵: スライム
+体色: #FF7043
+
+名前: くさスライム
+もとの絵: スライム
+体色: #66BB6A
+
+名前: つちスライム
+もとの絵: スライム
+体色: #A1887F
+
+名前: 火の玉
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体（炎）
+o = 体の影   炎の外側の濃い部分
+y = #FFE066  黄（炎の芯）
+w = #FFFFFF  白（目）
+絵:
+................
+.......kk.......
+......k##k......
+...k..k##k..k...
+..k#k.k##k.k#k..
+..k#kk####kk#k..
+...k########k...
+..k##########k..
+.k###w####w###k.
+.k###k####k###k.
+.k##yyykkyyy##k.
+.k#yyyyyyyyyy#k.
+..k#yyyyyyyy#k..
+..koo#yyyy#ook..
+...kkooooookk...
+.....kkkkkk.....
+
+名前: 水玉
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体（水）と舞うしずく
+o = 体の影   水の濃い部分
+l = #D6F2FF  水色の白（つや）
+w = #FFFFFF  白（目）
+s = #6A6A72  灰（地面の影）
+絵:
+.#............k.
+k#k....kk....k#k
+.k....k##k....k.
+.....k#ll#k.....
+.....k#l###k...#
+.k...k#w#w#k....
+k#k..k#k#k#k....
+.k...k#####k....
+......k#o#k..kk.
+.......kkk..k##k
+............k#ok
+.#......#...kk..
+k#k....k#k......
+.k......k.......
+.......ss.......
+......s..s......
+
+名前: 花粉
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体（花粉）と舞うつぶ
+o = 体の影   花粉の濃い部分
+l = #FFF7B0  薄い黄（つや）
+w = #FFFFFF  白（目）
+s = #6A6A72  灰（地面の影）
+絵:
+.#....#......k..
+k#k....kkk..k#k.
+.k....k###k..k..
+.....k#l#l#k....
+.....k#w#w#k.kk.
+.#...k#k#k#kk##k
+.....k#ooo#kk#ok
+......kkkkk..kk.
+.k...........#..
+k#k......#......
+.k.....k#k......
+#.......k.......
+...........k....
+..........k#k...
+......ss...k....
+.....s..s.......
+
+名前: 土ぼこり
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体（土）と舞うかけら
+o = 体の影   土の濃い部分・ひび
+l = #E0CCA6  砂色（ハイライト）
+w = #FFFFFF  白（目）
+s = #6A6A72  灰（地面の影）
+絵:
+#.......kkkk....
+.k....kk####k...
+....kk##ll###k.#
+.kk.k#l######k..
+.k#.k#w#w#o##k..
+....k#k#k####kk.
+.k..k###oo###k.#
+k#k..k#ooo#k....
+.k....kkkkkkk...
+#...........kkk.
+.k.........k##k.
+...........k#ok.
+....k......kkk..
+...k#k..........
+....k...sss.....
+.......s...s....
+
+名前: ドングリん
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+c = #8B5A2B  茶（ぼうし）
+C = #5E3A1A  こげ茶（ぼうしのふち）
+w = #FFFFFF  白（目）
+絵:
+......kkkk......
+......kcck......
+....kkkcckkk....
+...kcccccccck...
+..kcCcCccCcCck..
+.kcccccccccccck.
+.kCCCCCCCCCCCCk.
+..k##########k..
+..k##w####w##k..
+..k##k####k##k..
+..k####kk####k..
+..k##########k..
+...k########k...
+....k#oooo#k....
+.....kkookk.....
+......kkkk......
+
+名前: やみコウモリ
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体と翼
+o = 体の影   翼のふちや影
+r = #FF3B3B  赤（目）
+w = #FFFFFF  白（牙）
+絵:
+................
+................
+.....k....k.....
+.....kk..kk.....
+.....k####k.....
+....k#r##r#k....
+kk..k######k..kk
+k#kkk#wkkw#kkk#k
+k##k#o####o#k##k
+k##kk#oooo#kk##k
+k#o#kk####kk#o#k
+.k#o#.kkkk.#o#k.
+.k.k#k....k#k.k.
+..k..k....k..k..
+................
+................
+
+名前: スケルトン
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+r = #FF3B3B  赤（目の光）
+w = #FFFFFF  白（歯）
+絵:
+................
+.....kkkkkk.....
+....k######k....
+...k#kk##kk#k...
+...k#kr##rk#k...
+....k##kk##k....
+.....k#ww#k.....
+......kkkk......
+...k#k####k#k...
+...k#k#kk#k#k...
+...k#k####k#k...
+...k#k#kk#k#k...
+...kkk####kkk...
+.....k#kk#k.....
+.....k#..#k.....
+....kkk..kkk....
+
+名前: スケルトン弓兵
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+r = #FF3B3B  赤（目・矢羽）
+w = #FFFFFF  白（歯・弦）
+g = #3C8C4A  緑（ずきん）
+b = #7A4A22  茶（弓・矢）
+s = #C0C8D0  銀（やじり）
+絵:
+................
+.....kkkkkk.....
+....kggggggk....
+.b.k#kk##kk#k.s.
+b.wk#kr##rk#k.b.
+b.w.k##kk##k..b.
+b.w..k#ww#k...b.
+b.w...kkkk....b.
+b.wk#k####k#k.b.
+b.wk#k#kk#k#k.b.
+b.wk#k####k#k.b.
+b.wk#k#kk#k#k.r.
+b.wkkk####kkk.r.
+.b...k#kk#k.....
+.....k#..#k.....
+....kkk..kkk....
+
+名前: ゾンビ
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+w = #FFFFFF  白（目・歯）
+r = #E03030  赤（目）
+h = #3B3F2E  暗い緑（髪）
+c = #6B5A4A  茶（ぼろ服）
+C = #4A3C30  こげ茶（ぼろ服の影）
+絵:
+................
+.....kkkkkk.....
+....khhhhhhk....
+...khh#####hk...
+...k#ww#####k...
+...k#wr##k##k...
+...k#####oo#k...
+....k#kwwk#k....
+.....kkkkkk.....
+kkkkkcccccckkkkk
+k###kccCCcck###k
+kkkkkcccccckkkkk
+....kccCccck....
+....kcckkcck....
+....k##kk##k....
+....kkk..kkk....
+
+名前: ダッター
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体（泥）
+o = 体の影   泥の濃い部分
+w = #FFFFFF  白（目・あわ）
+b = #C4A070  明るい泥（あわのつや）
+d = #3A2010  ごく暗い泥（口の穴）
+絵:
+................
+.............k..
+............k#k.
+......kk.kk..k..
+....kk##k##kk...
+...k##o######k..
+..k#wwk###b#wk..
+..k#kwk#k####k..
+..k#######d##k..
+...k#o#ddddd#k..
+...k###dddd##k..
+....kk#k##k#kk..
+....k#d#..k#k...
+....kkk...kok...
+...kooooook#k...
+...kkkkkkkbkk...
+
+名前: ゴブリン
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+r = #E03030  赤（目）
+w = #FFFFFF  白（牙）
+b = #7A4A22  茶（腰布）
+d = #4A2A12  こげ茶（腰布の影）
+絵:
+................
+......kkkk......
+....kk####kk....
+kk.k########k.kk
+k#kk#rr##rr#kk#k
+.ko##########ok.
+..k##kwkkwk##k..
+...k##kkkk##k...
+....kk####kk....
+...k########k...
+..k#k######k#k..
+..k#kbbbbbbk#k..
+...kkbddddbkk...
+....kobkkbok....
+...ko#k..k#ok...
+...kkkk..kkkk...
+
+名前: ゴブリン兵士
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+r = #E03030  赤（目）
+w = #FFFFFF  白（牙）
+b = #7A4A22  茶（持ち物の柄・ベルト）
+s = #9AA5B5  鉄（ヘルメット・やり先）
+S = #5C6674  鉄の影
+u = #3A5BA0  青（腰布）
+v = #243A70  こい青（腰布の影）
+絵:
+..............s.
+....kkkkkkkk..s.
+...ksssssssSk.b.
+kk.kSSSSSSSSk.bk
+k#kk#rr##rr#kkbk
+.ko##########ob.
+..k##kwkkwk##kb.
+...k##kkkk##k.b.
+....kk####kk..b.
+...k########k.b.
+..k#k######k#kb.
+..k#kuuuuuuk#kb.
+...kkuvvvvukk.b.
+....kuukkuuk..b.
+...ko#k..k#ok.b.
+...kkkk..kkkk.b.
+
+名前: ゴブリンエリート
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+r = #E03030  赤（目）
+w = #FFFFFF  白（牙）
+b = #7A4A22  茶（持ち物の柄・ベルト）
+s = #B8C2D0  銀（よろい・剣）
+S = #5C6674  鉄の影
+g = #F0C040  金（ふち・つば）
+R = #D83030  赤（かざり羽）
+u = #B02828  赤（腰布）
+v = #701818  こい赤（腰布の影）
+絵:
+.......RR.......
+....kkkRRkkk..s.
+...ksssggsssk.s.
+kk.kSSSSSSSSk.sk
+k#kk#rr##rr#kksk
+.ko##########os.
+..k##kwkkwk##ks.
+...k##kkkk##k.s.
+....kk####kk..s.
+...ksssssssskggg
+..k#kssggssk#kb.
+..k#kSSggSSk#kb.
+...kkuuvvuukk.g.
+....kuvkkvuk....
+...ko#k..k#ok...
+...kkkk..kkkk...
+
+名前: ゴブリンシャーマン
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+r = #E03030  赤（目）
+w = #FFFFFF  白（牙）
+b = #7A4A22  茶（持ち物の柄・ベルト）
+R = #E04040  赤（羽根）
+y = #F0C040  黄（羽根）
+u = #4090E0  青（羽根・腰布）
+v = #2A5A9A  こい青（腰布の影）
+P = #B05CFF  紫（杖の宝玉）
+l = #E8D0FF  薄紫（宝玉のつや）
+絵:
+....R..yy..u.kk.
+.....Rkyyku.kPlk
+....kkRyyRkkkPPk
+kk.k########kkkk
+k#kk#rr##rr#kkbk
+.ko##########ob.
+..k##kwkkwk##kb.
+...k##kkkk##k.b.
+....kk####kk..b.
+...k#w#ww#w#k.b.
+..k#k######k#kb.
+..k#kuuuuuuk#kb.
+...kkuvvvvukk.b.
+....kuukkuuk..b.
+...ko#k..k#ok.b.
+...kkkk..kkkk.b.
+
+名前: ゴブリンメイジ
+サイズ: 16x16
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+r = #E03030  赤（目）
+w = #FFFFFF  白（牙）
+b = #7A4A22  茶（持ち物の柄・ベルト）
+u = #3A5BA0  青（ローブ・ぼうし）
+v = #243A70  こい青（ローブの影）
+g = #F0C040  金（帯・ベルト）
+y = #FFE066  黄（星）
+c = #5FE0F0  水色（ぼうの宝玉）
+絵:
+......kuuk......
+.....kuyuuk...c.
+....kvvggvvk.cwc
+kkkuuuuuuuuuukck
+k#kk#rr##rr#kkbk
+.ko##########ob.
+..k##kwkkwk##kb.
+...k##kkkk##k.b.
+....kk####kk..b.
+...kuuuuuuuuk.b.
+..k#kuuvvuuk#kb.
+..k#kuugguuk#kb.
+...kuuuvvuuuk.b.
+...kuuvvvvuuk.b.
+...kuuuuuuuuk.b.
+...kkkkkkkkkk.b.
+
+名前: サラマンダー
+サイズ: 24x24
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+y = #FFE066  黄（目・炎の芯）
+b = #FFE3A0  クリーム（おなか）
+B = #E8C070  こいクリーム（おなかのすじ）
+w = #FFFFFF  白（つめ）
+f = #FF4A1A  赤オレンジ（しっぽの炎）
+絵:
+........................
+........................
+.....kkkkkkkkkkkkkk.....
+...kk##############kk...
+..k##################k..
+..k##################k..
+..k#yyy##########yyy#k..
+..k#yky##########yky#k..
+..k######k####k######k..
+...kk##############kk.k.
+....kk############kk.kfk
+....k###bbbbbbbb###kkfyk
+...k####bbbbbbbb####kfyk
+...k####BBBBBBBB####kffk
+...k####bbbbbbbb####k##k
+...k####BBBBBBBB####k##k
+...k####bbbbbbbb####k##k
+...k####BBBBBBBB####k##k
+..k#o###bbbbbbbb###o###k
+.k#####bbbbbbbbbb#######
+kk####kkkkkkkkkkkk####kk
+kwkwkwk..........kwkwkwk
+.kkkkkk..........kkkkkk.
+........................
+
+名前: クラーケン
+サイズ: 24x24
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+l = #D9B8FF  薄紫（つや）
+w = #FFFFFF  白（目）
+p = #F4A6C8  ピンク（すいばん）
+絵:
+........................
+........................
+........kkkkkkkk........
+......kk########kk......
+....kk############kk....
+...k################k...
+..k####lll####lll####k..
+..k###ll########ll###k..
+.k###l############l###k.
+.k###wwww######wwww###k.
+.k###wwkk######kkww###k.
+.k###wwkk######kkww###k.
+.k###wwww######wwww###k.
+.k########kkkk########k.
+.k#oooooooooooooooooo#k.
+k####kk####kk####kk####k
+k#p##kk###pkkp###kk##p#k
+k####kk####kk####kk####k
+.k###k.k###kk###k.k###k.
+.k#p#k.k#p#kk#p#k.k#p#k.
+..k##k..k##kk##k..k##k..
+..k#k....k#kk#k....k#k..
+...kk.....kkkk.....kk...
+........................
+
+名前: トレント
+サイズ: 24x24
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+g = #4CAF50  緑（葉）
+G = #2E7D32  こい緑（葉の影）
+y = #FFE066  黄（目）
+w = #FFFFFF  白（歯）
+絵:
+......kkkkkkkkkkkk......
+....kkggggggggggggkk....
+..kkgggGggggggggGgggkk..
+.kgggggggGggggGgggggggk.
+kgggGgggggGggGgggggGgggk
+kggggggGggggggggGggggggk
+kgGgggggggGggGgggggggGgk
+.kGGgggGggggggggGgggGGk.
+..kkGGGGGGGGGGGGGGGGkk..
+...k################k...
+.kkkkkkkk######kkkkkkkk.
+k##k#yyy########yyy#k##k
+k##k#yky########yky#k##k
+k##k################k##k
+k##k####kkkkkkkk####k##k
+kk#k#####kwwwwk#####k#kk
+.kkk#####kkkkkk#####kkk.
+.kkk###o########o###kkk.
+...k####o######o####k...
+...k#o############o#k...
+..kk################kk..
+.k####################k.
+kk####kkkkkkkkkkkk####kk
+kkkkkkk..........kkkkkkk
+
+名前: まおう
+サイズ: 24x24
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+h = #E8E0C0  骨色（つの）
+H = #2A2040  こい紫（髪）
+f = #D8C8E8  青白（はだ）
+r = #FF3B3B  赤（目・宝石）
+g = #F0C040  金（かざり）
+絵:
+.kk..................kk.
+khhk................khhk
+khhk................khhk
+khhhk..............khhhk
+.khhhk..kkkkkkkk..khhhk.
+..khhhkkHHHHHHHHkkhhhk..
+.....kHHHHHHHHHHHHk.....
+.kk..kHHffffffffHHk..kk.
+k##k.kffrrffffrrffk.k##k
+k###kkffffffffffffkk###k
+k####kffffkkkkffffk####k
+k#####kkffffffffkk#####k
+.kggk##############kggk.
+kggggk############kggggk
+kggggk#####rr#####kggggk
+.kkkkk#oo######oo#kkkkk.
+..k###kggggggggggk###k..
+..k####kkkkkkkkkk####k..
+.k#####o########o#####k.
+.k######o######o######k.
+.k#########oo#########k.
+k######################k
+kkkkkkkkkkkkkkkkkkkkkkkk
+........................
+
+名前: ドラゴン
+サイズ: 24x24
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+o = 体の影   つばさ（本体を自動で暗くした色）
+h = #F0E6C0  骨色（つの・しっぽのトゲ）
+y = #FFE066  黄（目）
+b = #FFE3A0  クリーム（おなか）
+B = #E8C070  こいクリーム（おなかのすじ）
+w = #FFFFFF  白（牙・つめ）
+絵:
+........................
+......k..........k......
+.....khk..kkkkk.khk.....
+.k...khhkk#####khhk...k.
+kok..khhkkk##kkkhhk..kok
+kokk..k#yyy##yyy##k.kkok
+kookk.k#yky##yky##kkkook
+koookkk###########kkoook
+.koookk###########koook.
+kooookk###k##k####kooook
+koooookk#########koooook
+kooooookkkkkkkk#kooooook
+.koooook.w####wkkoooook.
+..kooookk#######kooook..
+..kooook###bbb###koook..
+...kkkk###BBBBb###kkk...
+......k##bbbbbbb##k.....
+......k##bBBBBbb##k.....
+......k##bbbbbbb##k.....
+......kk#bBBBBbb#k......
+.....k####bbbb####k.....
+....k#####BBBB#####k....
+.....k####kkkk####k.....
+.....wkwkk....kkwkw.....
+
+名前: ゴブリンロード
+サイズ: 24x24
+色:
+. = 透明
+k = #101018  黒（ふちどり）
+# = 体色     本体
+o = 体の影   本体を自動で暗くした色
+r = #E03030  赤（目・宝石）
+w = #FFFFFF  白（きば）
+g = #F0C040  金（王冠・ベルト）
+s = #B8C2D0  銀（よろい・トゲ）
+S = #5C6674  鉄の影
+R = #B02828  赤（マント）
+b = #7A4A22  茶（こん棒）
+絵:
+.......kgkkggkkgk.......
+.......kgggrrgggk.......
+.k.....kgkkkkkkkk.....k.
+k#kk....k#######k...kk#k
+k###kk.kkkk##kkk#kkk###k
+k#####k#rrr##rrr#######k
+k#####k#rkr##rkr#######k
+k#####k###kkkk#########k
+.kkkkkk#w######w##kkkkk.
+.......kwkkkkkkw#k..kbbk
+...kkkkkk#######kkkkkbbk
+..kssssskkkkkkkksssssbbk
+..kssssskssssssksssssbbk
+..kssssskssggssksssssbbk
+..kssssskssggssksssssbbk
+..k###o#kssssssk#o###bbk
+..k###o#kSSSSSSk#o##sbbk
+..k###o#gggggggg#o###bk.
+..k###okSSSSSSSSko###bbk
+.kR###okSSSkkSSSkos##bbs
+.kRR#RRkSSSkkSSSkRb#bbbb
+kRRRRRSkSSSkkSSSkSRbbbbk
+.kkkkSSSSSSSSSSSSSSkbsk.
+.....kSSSSSkkSSSSSk.kk..
