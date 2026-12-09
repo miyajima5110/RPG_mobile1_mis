@@ -9,7 +9,7 @@ import json
 import sys
 from pathlib import Path
 import pygame
-from game import data, save, stage as stg
+from game import data, element, save, stage as stg
 from game.battle import ATTACK, SPECIAL, GUARD
 from game.run import GameRun
 from game.storage import auto_storage
@@ -100,6 +100,10 @@ ICON_PAL = {"k": (16, 16, 24), "w": (250, 250, 250), "c": (200, 50, 60), "y": (2
             "b": (130, 80, 40), "s": (240, 200, 160), "d": (140, 30, 44), "g": (205, 210, 225),
             "i": (240, 200, 160), "j": (20, 20, 28)}
 REVEAL_RECT = pygame.Rect(35, 400, 200, 52)      # 開始ボーナス: つぎへ
+REST_RECTS = [pygame.Rect(10, 168 + i * 92, 250, 84) for i in range(3)]   # 休憩所: たたかう/きゅうけい/アップグレード
+REST_UP_CARDS = [pygame.Rect(10, 140 + i * 46, 250, 42) for i in range(6)]  # 休憩所アップグレード: 技カード(最大6)
+REST_BACK_RECT = pygame.Rect(70, 428, 130, 34)   # 休憩所アップグレード: もどる
+AFFINITY_RECT = pygame.Rect(218, 128, 48, 94)    # 戦闘画面右側: 属性相性図(表示のみ)
 INPUT_LOCK_AFTER_START = 0.4                     # スタート直後のタップ(疑似マウス含む)で戦闘ボタンを誤爆しない
 
 # ---- ドット絵(12x12)。# =本体色 o=影 w=白 k=黒 ----
@@ -325,6 +329,7 @@ class MobileGame(ItemUIMixin):
         self.upgrade_page = 0                        # アップグレード画面のページ(0始まり。1ページ UP_PER_PAGE 項目。職業は1ページ目)
         self.skill_menu = False                      # 特殊技が2つ以上 → えらぶ画面
         self.skill_upgrade_view = False              # 技えらび: 「スキル強化」(持ち技の強化)画面を開いている
+        self.rest_upgrade_view = False               # 休憩所: アップグレード(必殺技強化)画面を開いている
         self.choose_member = False                   # 比較画面で「そうびする」→ キャラをえらぶ
         self.shake: dict[str, float] = {}            # uid → シェイク残り時間
         self.debug_t = 0.0
@@ -394,6 +399,8 @@ class MobileGame(ItemUIMixin):
         r = self.run
         mb = next((e for e in r.battle.enemies if e.is_midboss), None)
         msg = f"ヌシ:{data.MIDBOSS_PATTERN_NAMES[mb.pattern]}がた" if mb else "たたかいはじまる!"
+        if r.in_bonus_battle:
+            msg = "きゅうけいしょの たたかい!"
         if self.continued:
             msg = "コンティニュー!"
             self.continued = False
@@ -462,7 +469,7 @@ class MobileGame(ItemUIMixin):
             if r.phase == "victory":
                 self.set_banner("クリア! おめでとう!\nタップでタイトルへ")
                 self.lock = self.hold + INPUT_LOCK_AFTER_START
-            elif r.phase in ("drop", "skill", "milestone"):
+            elif r.phase in ("drop", "skill", "milestone", "rest"):
                 self.banner = ""
                 self.choose_member = self.skill_menu = False
                 self.lock = self.hold + INPUT_LOCK_AFTER_START  # 技えらび/比較画面(行動の余韻のあとに出る)
@@ -474,6 +481,7 @@ class MobileGame(ItemUIMixin):
         r = self.run
         self.choose_member = False
         self.skill_upgrade_view = False
+        self.rest_upgrade_view = False
         self.lock = INPUT_LOCK_AFTER_START
         if r.phase == "battle":
             self.show_battle()
@@ -552,6 +560,27 @@ class MobileGame(ItemUIMixin):
                 return
             r.reveal_done()
             self.after_reward_step()
+            return
+        if r.phase == "rest":
+            if self.rest_upgrade_view:
+                if REST_BACK_RECT.collidepoint(x, y):
+                    self.rest_upgrade_view = False
+                    return
+                for rect, (who, sk) in zip(REST_UP_CARDS, r.rest_upgradable()):
+                    if rect.collidepoint(x, y) and r.choose_rest_upgrade(who.uid, sk):
+                        self.after_reward_step()
+                        return
+                return
+            for i, rect in enumerate(REST_RECTS):
+                if not rect.collidepoint(x, y):
+                    continue
+                if i == 0 and r.choose_rest_fight():
+                    self.after_reward_step()
+                elif i == 1 and r.choose_rest_heal():
+                    self.after_reward_step()
+                elif i == 2:
+                    self.rest_upgrade_view = True
+                return
             return
         if r.phase == "gameover":
             if CONT_RECT.collidepoint(x, y):
@@ -702,7 +731,8 @@ class MobileGame(ItemUIMixin):
                     "pending": [r.pending_skill[0].uid, r.pending_skill[1]] if r.pending_skill else None, "replace": r.pending_replace,
                     "upgrade_screen": self.upgrade_screen, "upgrade_page": self.upgrade_page, "coins": r.coins, "upgrades": r.upgrades, "start_t": round(self.start_t, 2), "skill_menu": self.skill_menu, "choose_member": self.choose_member,
                     "job": r.job, "jobs": list(r.jobs_unlocked), "run_passives": list((r.cycle or {}).get("run_passives") or []),
-                    "last_passive": r.last_passive, "partner": r.party[1].uid if len(r.party) > 1 else None,
+                    "last_passive": r.last_passive, "rest_pending": (r.cycle or {}).get("rest_pending"),
+                    "bonus_stage": (r.cycle or {}).get("bonus_stage"), "partner": r.party[1].uid if len(r.party) > 1 else None,
                     "stage_label": [STAGE_LABEL_RECT.x, STAGE_LABEL_RECT.y, STAGE_LABEL_RECT.w, STAGE_LABEL_RECT.h],
                     "equipment": {p.uid: p.equipment for p in b.party}, "lock": round(self.lock, 2),
                     "cycle": r.cycle, "elv": {a.uid: a.level for a in b.enemies},
@@ -1252,6 +1282,95 @@ class MobileGame(ItemUIMixin):
             for k, line in enumerate(data.skill_brief(sk, g)[:2]):   # いまの段階の数値(威力・ゲージもどし・倍率など)
                 self.text(line, (rect.centerx, y1 + 16 + k * 14), self.small, (235, 240, 255) if ok else (140, 140, 150), center=True)
 
+    def draw_rest(self):
+        """休憩所: たたかう/きゅうけい/アップグレードの3択。アップグレードは必殺技えらび。"""
+        c, r = self.canvas, self.run
+        pygame.draw.rect(c, (20, 20, 34), (0, PANEL_H, W, H - PANEL_H))
+        pygame.draw.rect(c, (0, 0, 0), (0, PANEL_H, W, 22))
+        self.text("きゅうけいしょ", (W / 2, PANEL_H + 11), self.font, (255, 220, 80), center=True)
+        if self.rest_upgrade_view:
+            self.text("どの ひっさつわざを つよくする?", (W / 2, PANEL_H + 36), self.font, center=True)
+            opts = r.rest_upgradable()
+            if not opts:
+                self.text("つよくできる ひっさつわざが", (W / 2, 220), self.font, center=True)
+                self.text("ありません", (W / 2, 244), self.font, center=True)
+            for rect, (who, sk) in zip(REST_UP_CARDS, opts):
+                g = who.skill_grades.get(sk, 0)
+                d = data.SKILLS[sk]
+                pygame.draw.rect(c, (0, 0, 0), rect.inflate(4, 4))
+                pygame.draw.rect(c, (190, 120, 40), rect)
+                pygame.draw.rect(c, (250, 190, 100), (rect.x, rect.y, rect.w, 4))
+                if who.uid in self.icons:
+                    c.blit(self.icons[who.uid], (rect.x + 8, rect.y + 12))
+                self.text(d["name"] + (f" {data.grade_mark(g)}" if g else ""),
+                          (rect.x + 30, rect.y + 6), self.small)
+                self.text(f"+{g} → +{g + 1}", (rect.right - 10, rect.y + 6), self.small,
+                          (255, 255, 170), right=True)
+                diff = data.skill_grade_diff(sk, g)
+                if diff:
+                    self.text(diff[0], (rect.x + 30, rect.y + 24), self.small, (255, 245, 225))
+            self.draw_button(REST_BACK_RECT, "もどる", (90, 90, 110))
+            return
+        self.text(f"つぎは ステージ {r.rest_next_stage}", (W / 2, PANEL_H + 36), self.font, center=True)
+        hp_line = "  ".join(f"{p.name} HP{p.hp}/{p.max_hp}" for p in r.party)
+        self.text(hp_line, (W / 2, PANEL_H + 58), self.small, (200, 220, 255), center=True)
+        choices = [
+            ("たたかう", "モンスターと たたかう\nかてば けいけんちと ドロップ", (220, 60, 60)),
+            ("きゅうけい", "HPを 60% かいふく\nたおれた あいかたは 30%で ふっき", (60, 170, 90)),
+            ("アップグレード", "ひっさつわざを 1つ +1 つよくする", (200, 130, 40)),
+        ]
+        for rect, (label, desc, base) in zip(REST_RECTS, choices):
+            pygame.draw.rect(c, (0, 0, 0), rect.inflate(4, 4))
+            pygame.draw.rect(c, base, rect)
+            pygame.draw.rect(c, tuple(min(255, v + 60) for v in base), (rect.x, rect.y, rect.w, 4))
+            self.text(label, (rect.centerx, rect.y + 20), self.font, center=True)
+            self.text(desc, (rect.centerx, rect.y + 46), self.small, (245, 245, 255), center=True)
+
+    def _draw_arrow(self, start, end, color=(255, 255, 255)):
+        """相性図の矢印(線+矢じり)。"""
+        import math
+        pygame.draw.line(self.canvas, color, start, end, 2)
+        ang = math.atan2(end[1] - start[1], end[0] - start[0])
+        for da in (2.65, -2.65):
+            tip = (end[0] + 6 * math.cos(ang + da), end[1] + 6 * math.sin(ang + da))
+            pygame.draw.line(self.canvas, color, end, tip, 2)
+
+    def draw_affinity(self):
+        """戦闘画面右側: 属性相性図(表示のみ。ダメージには未接続)。
+        水→火→土→風→水 のサイクルと 光⇔闇。矢印の先が弱い側。"""
+        c = self.canvas
+        panel = pygame.Surface(AFFINITY_RECT.size, pygame.SRCALPHA)
+        panel.fill((10, 10, 20, 165))
+        c.blit(panel, AFFINITY_RECT.topleft)
+        pygame.draw.rect(c, (120, 120, 150), AFFINITY_RECT, 1)
+        cx, cy = AFFINITY_RECT.centerx, AFFINITY_RECT.y + 34
+        # サイクル順(攻撃側→弱い側): 水→火→土→風→水
+        order = ["water", "fire", "earth", "wind"]
+        assert all(element.ELEMENT_WEAK_TO[order[(i + 1) % 4]] == order[i] for i in range(4))
+        pos = {order[0]: (cx, cy - 20), order[1]: (cx + 13, cy),
+               order[2]: (cx, cy + 20), order[3]: (cx - 13, cy)}
+        for i, el in enumerate(order):
+            a, b = pos[el], pos[order[(i + 1) % 4]]
+            # 円の縁から縁へ少し短く引く
+            import math
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            dist = math.hypot(dx, dy) or 1
+            start = (a[0] + dx / dist * 10, a[1] + dy / dist * 10)
+            end = (b[0] - dx / dist * 10, b[1] - dy / dist * 10)
+            self._draw_arrow(start, end, (235, 235, 245))
+        def node(el, center):
+            col = data.ELEMENT_MARK_COLORS[el]
+            pygame.draw.circle(c, col, center, 9)
+            pygame.draw.circle(c, (0, 0, 0), center, 9, 1)
+            self.text(data.ELEMENT_NAMES[el], center, self.small, (0, 0, 0), center=True)
+        for el in order:
+            node(el, pos[el])
+        ly = AFFINITY_RECT.bottom - 13
+        node("light", (cx - 11, ly))
+        node("dark", (cx + 11, ly))
+        self._draw_arrow((cx - 2, ly - 3), (cx + 2, ly - 3), (235, 235, 245))
+        self._draw_arrow((cx + 2, ly + 3), (cx - 2, ly + 3), (235, 235, 245))
+
     def draw_gameover(self):
         c = self.canvas
         dim = pygame.Surface((W, H - PANEL_H), pygame.SRCALPHA); dim.fill((0, 0, 0, 170))
@@ -1303,7 +1422,7 @@ class MobileGame(ItemUIMixin):
             pygame.draw.line(c, (50, 56, 88), (gx, 220), (gx, 306))
         pygame.draw.rect(c, (0, 0, 0), (0, PANEL_H, W, 22))
         self.text(self.msg, (W / 2, PANEL_H + 11), self.font, center=True)
-        if r.phase in ("battle", "milestone", "skill", "drop", "victory", "gameover", "boon"):
+        if r.phase in ("battle", "milestone", "skill", "drop", "victory", "gameover", "boon", "rest"):
             self.draw_stage_label()
         for a in b.actors:
             if not a.alive:
@@ -1349,6 +1468,8 @@ class MobileGame(ItemUIMixin):
         for text, x, y, t, col in self.popups:
             self.text(text, (x + 1, y + 1), self.big, (0, 0, 0), center=True)
             self.text(text, (x, y), self.big, col, center=True)
+        if r.phase == "battle":
+            self.draw_affinity()
         # モーションゲージ(右端=開始 → 左端=行動)
         pygame.draw.rect(c, (16, 16, 24), (0, 306, W, 44))
         pygame.draw.rect(c, (90, 90, 100), (GAUGE_X0, GAUGE_Y - 2, GAUGE_X1 - GAUGE_X0, 4))
@@ -1406,6 +1527,8 @@ class MobileGame(ItemUIMixin):
             self.draw_compare()
         elif self.hold <= 0 and r.phase == "gameover":
             self.draw_gameover()
+        elif self.hold <= 0 and r.phase == "rest":
+            self.draw_rest()
         if self.coin_notice > 0:                       # コイン獲得のお知らせ(どの画面でも上に小さく)
             pygame.draw.rect(c, (0, 0, 0), (60, PANEL_H + 26, 150, 26))
             pygame.draw.rect(c, (255, 220, 80), (60, PANEL_H + 26, 150, 26), 2)

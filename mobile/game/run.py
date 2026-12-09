@@ -1,8 +1,10 @@
 """1回のプレイ(ラン)の進行管理。純ロジック。ビューはこのクラスを操作するだけ。
 
-フェーズ: battle → (skill)(drop…) → battle(次ステージ) … / victory / gameover(→ コンティニュー or タイトルへ)
+フェーズ: battle → (skill)(drop…)(rest) → battle(次ステージ) … / victory / gameover(→ コンティニュー or タイトルへ)
  - skill: レベル5(以降5ごと)で特殊技を3つから1つえらぶ
  - drop : 倒した敵1体につき装備1個。1個ずつ比較画面でえらぶ
+ - rest : 休憩所。4面クリア後(5面の前)と10・15・20・25面クリア後(ボスの後)。
+          たたかう(追加のモンスター戦)/きゅうけい(HP回復)/アップグレード(必殺技+1)の3択
 """
 from __future__ import annotations
 import math
@@ -12,6 +14,9 @@ from . import boss_order, data, partner_drops, save, stage as stg
 from .storage import meta_storage_for
 from .battle import Battle
 from .entities import make_party
+
+
+REST_AFTER_STAGES = (4, 10, 15, 20, 25)   # この面をクリアして報酬処理が終わったら休憩所(5面前と10面以降のボス後)
 
 
 class GameRun:
@@ -63,6 +68,11 @@ class GameRun:
             self.save()
         if not self.cycle["revealed"]:
             self.phase = "boon"                        # ラン開始ボーナスの発表(タップで次へ)
+        elif self.cycle.get("bonus_stage"):
+            self.start_bonus_battle()                  # 休憩所の追加戦の途中で止まっていたら、その戦闘から再開
+        elif self.cycle.get("rest_pending") == self.stage and self.stage in REST_AFTER_STAGES:
+            self.after_rewards = "advance"
+            self.phase = "rest"                        # 休憩所で止まっていたら、選択画面から再開(二重に出さない)
         else:
             self._next_reward()                        # 古いセーブでLv5以上なら、まず技をえらぶ
 
@@ -77,6 +87,20 @@ class GameRun:
         self.battle = Battle(self.party, stg.generate_enemies(self.stage, self.midboss_pattern, boss_id=boss_id),
                              stg.battle_rng(self.stage), cycle=self.cycle, on_change=self.save, stage=self.stage)
 
+    @property
+    def in_bonus_battle(self) -> bool:
+        return bool(self.cycle.get("bonus_stage"))
+
+    def start_bonus_battle(self) -> None:
+        """休憩所「たたかう」: 次の面相当の通常敵との追加戦。ステージ番号は進めない。"""
+        bonus_stage = int(self.cycle.get("bonus_stage") or (self.stage + 1))
+        self.cycle["bonus_stage"] = bonus_stage
+        self.phase = "battle"
+        self.battle = Battle(self.party,
+                             stg.generate_bonus_enemies(bonus_stage, self.cycle.get("seed", 0)),
+                             stg.make_rng("bonus_battle", self.cycle.get("seed", 0), bonus_stage),
+                             cycle=self.cycle, on_change=self.save, stage=bonus_stage)
+
     def check_battle_end(self) -> str | None:
         """戦闘結果を見て進行を更新。ビューは毎フレーム(または結果イベント後)に呼ぶ。"""
         b = self.battle
@@ -85,6 +109,23 @@ class GameRun:
         if b.result == "lose":
             self.phase = "gameover"      # セーブはまだ消さない(コンティニューできる)。タイトルへ戻ると new_run() で初期化
             return "lose"
+        if self.in_bonus_battle:
+            # 休憩所の追加戦: 経験値とドロップだけ。コイン・強いパッシブ・ボス記録は無し。
+            # bonus_stage は advance() まで残す(報酬処理中の再ロードで休憩所が二重に出ないように)。
+            bonus_stage = int(self.cycle["bonus_stage"])
+            self.last_coins = 0
+            self.last_exp = sum(e.exp_reward for e in b.enemies)
+            self.last_levelups = []
+            for p in self.party:
+                if p.alive and p.gain_exp(self.last_exp):
+                    self.last_levelups.append((p.name, p.level))
+            self.drops = stg.generate_drops(bonus_stage, len(b.enemies),
+                                           int(self.cycle.get("seed", 0)) + 999983,
+                                           sources=["normal"] * len(b.enemies))
+            self._stamp_partner_drop_names()
+            self.after_rewards = "advance"
+            self._next_reward()
+            return "win"
         self.award_coins(b)
         self.last_exp = sum(e.exp_reward for e in b.enemies)       # 敵1体30(2体なら60。中ボス・大ボスは別)
         self.last_levelups = []
@@ -130,15 +171,72 @@ class GameRun:
         return n
 
     def _next_reward(self) -> None:
-        """技えらび → ドロップ(1個ずつ) → 次へ。"""
+        """技えらび → ドロップ(1個ずつ) → (休憩所) → 次へ。"""
         if self.pending_skill:
             self.phase = "skill"
         elif self.drops:
             self.phase = "drop"
         elif self.after_rewards == "advance":
-            self.advance()
+            if (self.stage in REST_AFTER_STAGES and not self.in_bonus_battle
+                    and self.stage not in (self.cycle.get("rest_done") or [])):
+                self.cycle["rest_pending"] = self.stage
+                self.phase = "rest"
+                self.save()
+            else:
+                self.advance()
         else:
             self.phase = "battle"
+
+    # ---------- 休憩所 ----------
+    @property
+    def rest_next_stage(self) -> int:
+        return self.stage + 1
+
+    def _finish_rest(self) -> None:
+        done = list(self.cycle.get("rest_done") or [])
+        if self.stage not in done:
+            done.append(self.stage)
+        self.cycle["rest_done"] = done
+        self.cycle["rest_pending"] = 0
+
+    def choose_rest_fight(self) -> bool:
+        """たたかう: 次の面相当の通常敵と追加戦。勝てば経験値・ドロップを得て次の面へ。"""
+        if self.phase != "rest":
+            return False
+        self._finish_rest()
+        self.cycle["bonus_stage"] = self.stage + 1
+        self.save()
+        self.start_bonus_battle()
+        return True
+
+    def choose_rest_heal(self) -> bool:
+        """きゅうけい: 生存中の味方は最大HPの60%回復、倒れている味方はHP30%で復帰。"""
+        if self.phase != "rest":
+            return False
+        for p in self.party:
+            if p.alive:
+                p.hp = min(p.max_hp, p.hp + math.ceil(p.max_hp * 0.6))
+            else:
+                p.hp = max(1, math.ceil(p.max_hp * 0.3))
+        self._finish_rest()
+        self.advance()
+        return True
+
+    def rest_upgradable(self) -> list:
+        """休憩所アップグレードで強化できる (味方, 技ID) の一覧(味方順・スロット順)。"""
+        return [(p, s) for p in self.party for s in self.upgradable_skills(p)]
+
+    def choose_rest_upgrade(self, member_uid: str, skill_id: str) -> bool:
+        """アップグレード: 必殺技を1つ+1段階強化(既存のスキル強化と同じ上限)。技えらび回数は消費しない。"""
+        if self.phase != "rest":
+            return False
+        who = next((p for p in self.party if p.uid == member_uid), None)
+        if who is None or skill_id not in self.upgradable_skills(who):
+            return False
+        who.skill_grades[skill_id] = who.skill_grades.get(skill_id, 0) + 1
+        self._finish_rest()
+        self.advance()
+        return True
 
     def dismiss_milestone(self) -> None:
         """強いパッシブの発表を閉じる → 技えらび/ドロップ/次のステージへ。"""
@@ -181,6 +279,8 @@ class GameRun:
             p.mp = min(p.max_mp, p.mp + math.ceil(p.max_mp * data.STAGE_CLEAR_HEAL))
         self.stage += 1
         self.drops = []
+        self.cycle["bonus_stage"] = 0
+        self.cycle["rest_pending"] = 0
         self.after_rewards = "battle"
         self.save()
         self.start_battle()
@@ -297,7 +397,8 @@ class GameRun:
                 "coins": 0, "hp_bonus": 0, "start_bonus": 0, "atk_bonus": 0, "df_bonus": 0, "spd_bonus": 0,
                 "first_strike": False, "start_shield": False, "passive_revive_used": [],
                 "job": getattr(self, "job", data.DEFAULT_JOB) or data.DEFAULT_JOB,
-                "run_passives": [], "wipe_used": False, "boss_order": [], "fought_bosses": []}
+                "run_passives": [], "wipe_used": False, "boss_order": [], "fought_bosses": [],
+                "rest_pending": 0, "rest_done": [], "bonus_stage": 0}
 
     def ensure_boss_order(self, rng=None) -> list:
         """ラン開始時(または初回必要時)にボス3種を重複なしで並べる。非シード乱数。セーブに残す。
@@ -502,7 +603,10 @@ class GameRun:
         for p in self.party:
             p.hp, p.mp = p.max_hp, p.max_mp
         self.drops = []
-        self.start_battle()
+        if self.in_bonus_battle:
+            self.start_bonus_battle()
+        else:
+            self.start_battle()
 
     # ---------- アイテム(スタブ) ----------
     def add_item(self, item_id: str, n: int = 1) -> None:

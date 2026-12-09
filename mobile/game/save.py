@@ -186,7 +186,11 @@ def _sanitize_cycle(raw):
             "run_passives": rps,
             "wipe_used": bool(raw.get("wipe_used", False)),
             "boss_order": order,
-            "fought_bosses": fought}
+            "fought_bosses": fought,
+            "rest_pending": _int(raw.get("rest_pending", 0), 0, data.MAX_STAGE, 0),
+            "rest_done": sorted({int(x) for x in (raw.get("rest_done") or [])
+                                 if isinstance(x, int) and 1 <= x <= data.MAX_STAGE}),
+            "bonus_stage": _int(raw.get("bonus_stage", 0), 0, data.MAX_STAGE, 0)}
 
 
 def save(stage: int, equipment: dict, path: Path | None = None, storage=None, party: dict | None = None,

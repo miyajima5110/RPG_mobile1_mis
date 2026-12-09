@@ -135,6 +135,44 @@ def generate_enemies(stage: int, pattern: str | None = None, boss_rng=None, boss
     return out
 
 
+def generate_bonus_enemies(stage: int, seed: int = 0) -> list[Actor]:
+    """休憩所「たたかう」の追加戦: 次の面相当の強さの通常敵(ボス・中ボスにはしない)。
+
+    体数・エリート率・レベル差・経験値は通常ステージと同じ規則で、
+    乱数だけ休憩所専用シードにする(次の面の敵構成とは別抽選)。
+    """
+    info = stage_info(stage)
+    rng = make_rng("bonus_monster", seed, stage)
+    normal = lambda k, m: m["tier"] <= stage and not data.is_boss_id(k)  # noqa: E731
+    pool = [k for k, m in data.MONSTERS.items() if normal(k, m) and m["element"] == info.element]
+    pool += [k for k, m in data.MONSTERS.items()
+             if normal(k, m) and m["element"] == "dark" and rng.random() < 0.25]
+    wrng = make_rng("bonus_earth_wanderer", seed, stage)
+    pool += [k for k, m in data.MONSTERS.items()
+             if normal(k, m) and m["element"] == "earth" and wrng.random() < 0.25]
+    if not pool:  # 属性テーマの敵がいない面(ボス面相当)でも通常敵を出す
+        pool = [k for k, m in data.MONSTERS.items() if normal(k, m)]
+    elite = stage > 3 and make_rng("bonus_elite_single", seed, stage).random() < data.ELITE_SINGLE_CHANCE
+    if elite:
+        kind = rng.choice(pool)
+        a = make_enemy("e0", kind, elite_scale(stage), level=stage + data.ELITE_LEVEL_BONUS,
+                       exp=data.enemy_exp(0, stage),
+                       spell_rng=make_rng("bonus_goblin_spells", seed, stage, 0), stage=stage)
+        return [apply_elite_stats(a, stage)]
+    count = 1 if stage <= 3 else (rng.randint(2, 3) if stage >= 21
+                                  else rng.randint(2, min(3, max(2, 1 + stage // 3))))
+    lrng = make_rng("bonus_enemy_level", seed, stage)
+    out = []
+    for i in range(count):
+        kind, var = rng.choice(pool), rng.uniform(0.9, 1.1)
+        off = roll_level_offset(lrng) if count > 1 else 0
+        out.append(make_enemy(f"e{i}", kind, level_scale(stage, off) * var,
+                              level=max(1, stage + off), exp=data.enemy_exp(off, stage),
+                              spell_rng=make_rng("bonus_goblin_spells", seed, stage, i),
+                              stage=stage))
+    return out
+
+
 def generate_midboss_stage(stage: int, info, pattern: str = "A") -> list[Actor]:
     """ステージ5: 中ボス1体(基準レベル・大きめ)+ おとも。パターン A/B=おとも1〜2体(ランダム)、C=かならず2体。
     おとも2体 → 2体ともレベル-2(固定)/ 1体 → 通常のレベル抽選。並びは おとも・中ボス・おとも(中ボスが中央寄り)。

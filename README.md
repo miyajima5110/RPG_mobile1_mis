@@ -3,7 +3,7 @@
 スマホ向けのATBゲージ制パーティバトルRPG「TOON TWEAK」です。
 Python + Pygame CE で書かれ、Pygbag で WebAssembly 化して
 スマホのブラウザで動かします。`main` に push すると GitHub Actions が
-`web-dist.zip` を展開して GitHub Pages にデプロイします。
+ソースから `web-dist.zip` をビルドし、展開して GitHub Pages にデプロイします。
 
 ## 構成
 
@@ -17,7 +17,8 @@ Python + Pygame CE で書かれ、Pygbag で WebAssembly 化して
   - `index.html` — ローディング画面付きの起動ページ
   - `changelog.html` — 更新履歴ページ
 - `tools/build_web.py` — `web-dist.zip` を再構成するビルドスクリプト
-- `web-dist.zip` — 公開用のビルド成果物（下記「バイナリ素材について」参照）
+- `web-dist.zip` — バイナリ素材の保管用（下記「バイナリ素材について」参照）。
+  公開用zipは Actions が毎回ソースから再ビルドするので、手で更新する必要はありません
 - `.github/workflows/deploy.yml` — GitHub Pages へのデプロイ
 
 ## バイナリ素材について
@@ -54,11 +55,14 @@ python3 -m venv venv
 ## 提出手順
 
 1. `mobile/`（または `web/`）を修正する
-2. 上記の方法で `web-dist.zip` を再ビルドする
-3. 変更内容が分かるコミットメッセージで、`web-dist.zip` と
-   ソースの変更を一緒に `main` に push する
-4. GitHub Actions が自動で GitHub Pages にデプロイする
-5. 公開URLでスマホ実機確認する（タッチ操作、セーブ、音）
+2. 変更内容が分かるコミットメッセージで、ソースの変更を `main` に push する
+   （`web-dist.zip` は push し直さなくてよい。バイナリ素材の保管用に残してあるだけ）
+3. GitHub Actions が `tools/build_web.py` でソースからビルドし、
+   GitHub Pages にデプロイする
+4. 公開URLでスマホ実機確認する（タッチ操作、セーブ、音）
+
+ローカルで事前にビルド確認したい場合は、上記「ビルド方法」で
+`web-dist.zip` を再構成できます（確認用。提出には不要）。
 
 なお `command-rpg.apk` は Pygbag のバンドルであり、Android APK の
 再ビルドはこの手順には含まれません。
